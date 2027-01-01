@@ -31,6 +31,7 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 @main
 struct BellSetApp: App {
     @StateObject private var store = Store()
+    @StateObject private var updateChecker = UpdateChecker()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -41,10 +42,12 @@ struct BellSetApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(store)
+                .environmentObject(updateChecker)
                 .onAppear {
                     store.requestPermission()
                     store.cleanupPastQuickAlarms()
                     store.rescheduleNotifications()
+                    updateChecker.autoCheckIfNeeded()
                 }
                 .onChange(of: scenePhase) { phase in
                     if phase == .active {
