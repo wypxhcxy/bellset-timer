@@ -12,10 +12,10 @@
       "versions": [
         {
           "version": "1.1",
-          "buildVersion": "4",
-          "date": "2027-01-01T06:49:41Z",
-          "downloadURL": "https://github.com/wypxhcxy/bellset-timer/releases/download/v1.1-4/BellSet-unsigned.ipa",
-          "size": 788815,
+          "buildVersion": "5",
+          "date": "2027-01-01T06:51:48Z",
+          "downloadURL": "https://github.com/wypxhcxy/bellset-timer/releases/download/v1.1-5/BellSet-unsigned.ipa",
+          "size": 788816,
           "minOSVersion": "16.0"
         }
       ],
