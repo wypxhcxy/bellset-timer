@@ -3,6 +3,7 @@ import UIKit
 
 struct SettingsView: View {
     @EnvironmentObject var store: Store
+    @EnvironmentObject var updateChecker: UpdateChecker
 
     var body: some View {
         NavigationStack {
@@ -58,11 +59,58 @@ struct SettingsView: View {
                     Text("朗读：App 打开或点开通知时朗读标题；锁屏时以通知声音和横幅提醒。")
                 }
 
+                Section("OTA 升级") {
+                    HStack {
+                        Text("当前版本")
+                        Spacer()
+                        Text("\(updateChecker.currentVersion) (build \(updateChecker.currentBuild))")
+                            .foregroundStyle(.secondary)
+                    }
+                    Button {
+                        Task { await updateChecker.check(manual: true) }
+                    } label: {
+                        HStack {
+                            Label("检查更新", systemImage: "arrow.triangle.2.circlepath")
+                            Spacer()
+                            if case .checking = updateChecker.state {
+                                ProgressView()
+                            }
+                        }
+                    }
+                    switch updateChecker.state {
+                    case .upToDate:
+                        Label("已经是最新版本", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    case let .available(version, notes, url):
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("发现新版本：\(version)", systemImage: "arrow.down.circle.fill")
+                                .foregroundStyle(.green)
+                            if !notes.isEmpty {
+                                Text(notes)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Link(destination: url) {
+                                Label("下载新版 IPA", systemImage: "square.and.arrow.down")
+                            }
+                            Text("下载后用你的签名工具（AltStore / SideStore / ESign / ASSPP）签名安装，数据不会丢。也可以在 AltStore / SideStore 里订阅源地址，之后新版直接在里面更新。")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    case let .failed(message):
+                        Text(message)
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    default:
+                        EmptyView()
+                    }
+                }
+
                 Section("关于") {
                     HStack {
                         Text("铃组定时")
                         Spacer()
-                        Text("版本 1.0").foregroundStyle(.secondary)
+                        Text("版本 \(updateChecker.currentVersion)").foregroundStyle(.secondary)
                     }
                     Text("为胖总定制，功能参考 ChimeSet 的整组闹钟、整点报时与番茄钟。")
                         .font(.caption)
