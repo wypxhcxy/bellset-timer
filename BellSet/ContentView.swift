@@ -20,6 +20,7 @@ struct ContentView: View {
 
 struct UpNextView: View {
     @EnvironmentObject var store: Store
+    @EnvironmentObject var updateChecker: UpdateChecker
     @State private var now = Date()
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -28,6 +29,9 @@ struct UpNextView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     headerCard
+                    if let update = updateChecker.updateAvailable {
+                        updateBanner(version: update.version, url: update.downloadURL)
+                    }
                     if !store.permissionGranted {
                         permissionCard
                     }
@@ -79,6 +83,25 @@ struct UpNextView: View {
             LinearGradient(colors: [.indigo, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)
         )
         .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func updateBanner(version: String, url: URL) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "arrow.down.circle.fill")
+                .foregroundStyle(.green)
+                .font(.title3)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("有新版本").font(.headline)
+                Text(version).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Link("下载", destination: url)
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+        }
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
     private var permissionCard: some View {
@@ -222,6 +245,7 @@ struct SetsView: View {
                         Button("早间日程模板") { addTemplate(index: 0) }
                         Button("整点报时模板") { addTemplate(index: 1) }
                         Button("番茄钟模板") { addTemplate(index: 2) }
+                        Button("半小时提醒模板") { addTemplate(index: 3) }
                         Button("喝水提醒（每小时）") { addWaterTemplate() }
                     } label: {
                         Label("从模板添加", systemImage: "doc.on.doc")
