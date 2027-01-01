@@ -43,6 +43,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             build 2>&1 | tee build.log
           tail -20 build.log
 
@@ -63,13 +64,31 @@ jobs:
           name: BellSet-unsigned-ipa
           path: BellSet-unsigned.ipa
 
+      - name: Read marketing version
+        id: version
+        run: |
+          VERSION=$(grep 'MARKETING_VERSION:' project.yml | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          echo "marketing=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
+
       - name: Publish release with IPA
         if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0-${{ github.run_number }}
-          name: 铃组定时 v1.0 (build ${{ github.run_number }})
+          tag_name: v${{ steps.version.outputs.marketing }}-${{ github.run_number }}
+          name: 铃组定时 v${{ steps.version.outputs.marketing }} (build ${{ github.run_number }})
           body: |
             未签名 IPA，需用 AltStore / SideStore / ESign / ASSPP 等工具用自己的 Apple ID 签名后安装。
-            功能：整组闹钟一键开关、指定时刻、每小时报时、间隔序列（番茄钟）、快速闹钟、朗读标题。
+            功能：整组闹钟一键开关、指定时刻、每小时报时、时段间隔提醒、间隔序列（番茄钟）、快速闹钟、朗读标题、OTA 检查更新。
           files: BellSet-unsigned.ipa
+
+      - name: Update AltStore source for OTA
+        if: github.event_name == 'push'
+        run: |
+          python3 scripts/make_altstore_source.py "${{ github.run_number }}" BellSet-unsigned.ipa
+          cp BellSet/Assets.xcassets/AppIcon.appiconset/icon-1024.png icon.png
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add altstore-source.json icon.png
+          git commit -m "更新 OTA 订阅源 v${{ steps.version.outputs.marketing }}-${{ github.run_number }} [skip ci]" || echo "no changes"
+          git push
