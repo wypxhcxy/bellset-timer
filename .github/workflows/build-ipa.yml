@@ -13,8 +13,9 @@ jobs:
 
       - name: Generate sounds and icon
         run: |
-          python3 -m pip install --quiet pillow
-          python3 scripts/gen_assets.py
+          python3 -m venv /tmp/bellset-venv
+          /tmp/bellset-venv/bin/pip install --quiet pillow
+          /tmp/bellset-venv/bin/python scripts/gen_assets.py
           ls -lh BellSet/*.wav BellSet/Assets.xcassets/AppIcon.appiconset/
 
       - name: Install XcodeGen
