@@ -65,7 +65,15 @@ final class Store: ObservableObject {
         ]
         pomodoro.repeatSequence = true
 
-        return [morning, hourly, pomodoro]
+        var halfHour = AlarmSet(name: "半小时提醒", kind: .interval)
+        halfHour.intervalStartHour = 9
+        halfHour.intervalStartMinute = 0
+        halfHour.intervalEndHour = 17
+        halfHour.intervalEndMinute = 0
+        halfHour.everyMinutes = 30
+        halfHour.intervalTitle = "半小时到了，活动一下"
+
+        return [morning, hourly, pomodoro, halfHour]
     }
 
     // MARK: - Mutations
@@ -191,6 +199,31 @@ final class Store: ObservableObject {
                                 date: date, setName: set.name, title: set.hourlyTitle,
                                 soundID: set.soundID, speakTitle: set.speakTitle,
                                 announceTime: set.announceTime, sourceID: "set-\(set.id.uuidString)"))
+                        }
+                    }
+                }
+            case .interval:
+                let every = max(1, set.everyMinutes)
+                let startMinutes = set.intervalStartHour * 60 + set.intervalStartMinute
+                let endMinutes = set.intervalEndHour * 60 + set.intervalEndMinute
+                if endMinutes >= startMinutes {
+                    for dayOffset in 0..<min(days, 7) {
+                        guard let day = cal.date(byAdding: .day, value: dayOffset, to: cal.startOfDay(for: now)) else { continue }
+                        let weekday = cal.component(.weekday, from: day)
+                        guard set.weekdays.contains(weekday) else { continue }
+                        var minuteOfDay = startMinutes
+                        while minuteOfDay <= endMinutes {
+                            var comps = cal.dateComponents([.year, .month, .day], from: day)
+                            comps.hour = minuteOfDay / 60
+                            comps.minute = minuteOfDay % 60
+                            comps.second = 0
+                            if let date = cal.date(from: comps), date > now {
+                                result.append(Occurrence(
+                                    date: date, setName: set.name, title: set.intervalTitle,
+                                    soundID: set.soundID, speakTitle: set.speakTitle,
+                                    announceTime: set.announceTime, sourceID: "set-\(set.id.uuidString)"))
+                            }
+                            minuteOfDay += every
                         }
                     }
                 }
