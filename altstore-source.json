@@ -1,0 +1,28 @@
+{
+  "name": "胖总的应用",
+  "identifier": "com.pangzong.source",
+  "apps": [
+    {
+      "name": "铃组定时",
+      "bundleIdentifier": "com.pangzong.bellset",
+      "developerName": "胖总",
+      "subtitle": "整组闹钟、整点报时、时段间隔提醒",
+      "localizedDescription": "整组闹钟一键开关、指定时刻、每小时报时、时段内每隔一段时间提醒、番茄钟、快速闹钟、朗读标题。",
+      "iconURL": "https://raw.githubusercontent.com/wypxhcxy/bellset-timer/main/icon.png",
+      "versions": [
+        {
+          "version": "1.1",
+          "buildVersion": "4",
+          "date": "2027-01-01T06:49:41Z",
+          "downloadURL": "https://github.com/wypxhcxy/bellset-timer/releases/download/v1.1-4/BellSet-unsigned.ipa",
+          "size": 788815,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ]
+}
