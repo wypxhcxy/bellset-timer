@@ -29,6 +29,8 @@ struct SetEditorView: View {
                     specificSection
                 case .hourly:
                     hourlySection
+                case .interval:
+                    intervalSection
                 case .sequence:
                     sequenceSection
                 }
@@ -116,6 +118,56 @@ struct SetEditorView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    // MARK: - 时段间隔
+
+    private var intervalSection: some View {
+        Section("时段间隔（时段内每隔一段时间响）") {
+            DatePicker("开始时间", selection: timeBinding(hour: $set.intervalStartHour, minute: $set.intervalStartMinute),
+                       displayedComponents: .hourAndMinute)
+            DatePicker("结束时间", selection: timeBinding(hour: $set.intervalEndHour, minute: $set.intervalEndMinute),
+                       displayedComponents: .hourAndMinute)
+            HStack(spacing: 8) {
+                ForEach([15, 30, 45, 60], id: \.self) { minutes in
+                    Button("\(minutes) 分钟") { set.everyMinutes = minutes }
+                        .buttonStyle(.bordered)
+                        .tint(set.everyMinutes == minutes ? .indigo : .gray)
+                }
+            }
+            Stepper("每隔 \(set.everyMinutes) 分钟响一次", value: $set.everyMinutes, in: 1...480, step: 5)
+            TextField("标题", text: $set.intervalTitle)
+            Text(intervalExample)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var intervalExample: String {
+        let start = set.intervalStartHour * 60 + set.intervalStartMinute
+        let end = set.intervalEndHour * 60 + set.intervalEndMinute
+        guard end >= start, set.everyMinutes > 0 else {
+            return "结束时间要晚于开始时间，否则不会响。"
+        }
+        let count = (end - start) / set.everyMinutes + 1
+        let startText = String(format: "%02d:%02d", set.intervalStartHour, set.intervalStartMinute)
+        let endText = String(format: "%02d:%02d", set.intervalEndHour, set.intervalEndMinute)
+        return "例如 \(startText) 开始、\(endText) 结束、每 \(set.everyMinutes) 分钟：一天共响 \(count) 次，含开始和结束时刻。"
+    }
+
+    private func timeBinding(hour: Binding<Int>, minute: Binding<Int>) -> Binding<Date> {
+        Binding(
+            get: {
+                var comps = DateComponents()
+                comps.hour = hour.wrappedValue
+                comps.minute = minute.wrappedValue
+                return Calendar.current.date(from: comps) ?? Date()
+            },
+            set: { date in
+                hour.wrappedValue = Calendar.current.component(.hour, from: date)
+                minute.wrappedValue = Calendar.current.component(.minute, from: date)
+            }
+        )
     }
 
     // MARK: - 间隔序列
